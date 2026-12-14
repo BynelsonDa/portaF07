@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nelson Rosas · Desarrollador full stack</title>
+<meta name="description" content="Desarrollador full stack. Sistemas multiusuario con Java, Spring Boot, React y PostgreSQL, integraciones sobre sistemas médicos, reportes, tableros e indicadores, y pruebas E2E automatizadas con runQA.">
+<meta name="claude:search" content="Portafolio de un ingeniero de sistemas y desarrollador full stack con estilo de juego de pelea y cómic. El fondo es una pelea animada entre dos robots originales que avanza con el scroll, con barras de vida y efectos de rayos. Las habilidades aparecen como burbujas de golpe con combos, los proyectos como movimientos especiales en viñetas, y la experiencia como créditos finales que suben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Press+Start+2P&family=DotGothic16&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Cómic arcade: tinta negra, verde P1, rojo P2, amarillo de impacto, blanco */
+:root{color-scheme:dark;--bg:#020a06;--box:#04120a;--g:#1fe07f;--gd:#0a7a40;--gl:#9dffc8;--r:#ff3b4e;--rd:#8f1322;--y:#ffd23f;--ink:#f2fff7;--mut:#b5d8c4;--px:'Press Start 2P',monospace;--jp:'DotGothic16',sans-serif;--vt:'VT323',monospace;--cm:'Bangers',Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:24px/1.25 var(--vt);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.jp{font-family:var(--jp);color:#fff}
+.ink{font-family:var(--cm);font-weight:400;letter-spacing:.03em;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:5px 5px 0 #000;line-height:.95}
+/* Viñeta de cómic: tinta gruesa, filo blanco, sombra dura, trama de puntos, inclinada */
+.panel{position:relative;background:var(--box);border:5px solid #000;box-shadow:0 0 0 3px #fff,12px 12px 0 3px #000;transform:rotate(var(--rot,-1.2deg));padding:30px 28px 26px}
+.panel::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(31,224,127,.16) 1.3px,transparent 1.8px) 0 0/9px 9px;pointer-events:none}
+.panel>*{position:relative}
+.tagx{position:absolute;top:-24px;left:-16px;background:var(--y);color:#000;font:24px/1 var(--cm);letter-spacing:.04em;padding:6px 16px 4px;transform:skewX(-12deg) rotate(-3deg);border:4px solid #000;box-shadow:5px 5px 0 #000;z-index:2}
+.tagx.g{background:var(--g)}.tagx.r{background:var(--r);color:#fff}
+/* Botones arcade */
+.btn{--c:var(--g);--hi:var(--gl);--lo:var(--gd);font:12px/1 var(--px);color:#02130a;background:var(--c);border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 20px 0 12px;position:relative;
+ clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+ box-shadow:inset 5px 5px 0 var(--hi),inset -5px -5px 0 var(--lo);transition:transform .05s}
+.btn .k{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:10px var(--px);color:#fff;background:#000;box-shadow:inset -3px -3px 0 #333,inset 3px 3px 0 #555}
+.btn.red{--c:var(--r);--hi:#ff98a2;--lo:var(--rd);color:#fff}
+.btn.dark{--c:#0b1f14;--hi:#1c4a31;--lo:#000;color:var(--g)}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(4px);box-shadow:inset -5px -5px 0 var(--hi),inset 5px 5px 0 var(--lo)}
+.btn:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+/* Burbuja de golpe */
+.burst{position:relative;width:var(--s,150px);aspect-ratio:1;display:grid;place-items:center;opacity:0;transform:scale(.2) rotate(var(--r,0deg))}
+.burst svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.burst span{position:relative;font:var(--fs,26px)/.95 var(--cm);letter-spacing:.02em;color:#000;text-align:center;padding:0 20%;overflow-wrap:anywhere}
+.burst.in{animation:pop .5s cubic-bezier(.2,1.7,.4,1) forwards;animation-delay:var(--d,0s)}
+@keyframes pop{to{opacity:1;transform:scale(1) rotate(var(--r,0deg))}}
+@keyframes bl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.burst{opacity:1;transform:rotate(var(--r,0deg))}}
+</style>
+</head>
+<body>
+
+<!-- Fondo: la pelea -->
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .06s}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+</style>
+<video id="bg" src="clips/historia.mp4" poster="clips/vs.jpg" muted playsinline preload="auto"></video>
+<canvas id="fx"></canvas>
+
+<!-- HUD de pelea -->
+<style>
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:start;pointer-events:none}
+.pl{display:grid;gap:6px}
+.pl .nm{font:11px var(--px);display:flex;gap:10px;align-items:baseline;text-shadow:2px 2px 0 #000}
+.pl .nm .jp{font-size:16px;text-shadow:2px 2px 0 #000}
+.hp{height:22px;background:#000;border:3px solid #fff;box-shadow:4px 4px 0 #000;padding:2px;display:flex;transform:skewX(-14deg)}
+.hp i{display:block;height:100%;width:100%;transition:width .25s steps(6)}
+.p1 .hp i{background:repeating-linear-gradient(90deg,var(--g) 0 14px,var(--gd) 14px 16px)}
+.p2{text-align:right}.p2 .nm{justify-content:flex-end}.p2 .hp{justify-content:flex-end;transform:skewX(14deg)}
+.p2 .hp i{background:repeating-linear-gradient(90deg,var(--r) 0 14px,var(--rd) 14px 16px)}
+.mid{display:grid;gap:10px;justify-items:center}
+#clock{background:#000;border:3px solid #fff;box-shadow:4px 4px 0 #000;text-align:center;padding:8px 12px;min-width:84px}
+#clock b{display:block;font:24px var(--px);color:var(--y);font-weight:400}
+#clock span{font:8px var(--px);color:var(--mut)}
+#start{pointer-events:auto;min-height:40px;font-size:10px;padding:0 14px 0 8px}#start .k{width:22px;height:22px}
+#combo{position:fixed;left:16px;top:96px;z-index:10;pointer-events:none;opacity:0;transition:opacity .3s}
+#combo.on{opacity:1}
+#combo b{display:block;font:64px/0.9 var(--cm);color:var(--y);-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:5px 5px 0 #000;font-weight:400}
+#combo span{font:28px var(--cm);color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+@media(max-width:640px){.pl .nm{font-size:8px}.pl .nm .jp{display:none}#clock b{font-size:18px}#clock{min-width:64px;padding:6px}#combo b{font-size:44px}}
+</style>
+<header id="hud">
+  <div class="pl p1" aria-hidden="true"><div class="nm"><span style="color:var(--g)">P1 KAZE</span><span class="jp">風</span></div><div class="hp"><i id="h1"></i></div></div>
+  <div class="mid"><div id="clock" aria-hidden="true"><b id="tm">99</b><span id="sc">000000</span></div><button class="btn" id="start" type="button" aria-haspopup="dialog"><span class="k">≡</span>START</button></div>
+  <div class="pl p2" aria-hidden="true"><div class="nm"><span class="jp">茜</span><span style="color:var(--r)">P2 AKANE</span></div><div class="hp"><i id="h2"></i></div></div>
+</header>
+<div id="combo" aria-hidden="true"><b id="cn">0 HIT</b><span>COMBO!</span></div>
+
+<!-- Anuncio -->
+<style>
+#ann{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none}
+#ann b{font:clamp(60px,14vw,170px)/1 var(--cm);font-weight:400;color:var(--y);-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:10px 10px 0 #000;opacity:0}
+#ann b.go{animation:an 1.1s forwards}
+@keyframes an{0%{opacity:0;transform:scale(3) rotate(-8deg)}20%{opacity:1;transform:scale(1) rotate(-4deg)}80%{opacity:1;transform:scale(1.05) rotate(-4deg)}100%{opacity:0;transform:scale(.8) rotate(-4deg)}}
+</style>
+<div id="ann" aria-hidden="true"><b id="annT"></b></div>
+
+<main>
+
+<!-- INICIO: nombre de cómic + globo de diálogo -->
+<style>
+section{position:relative;z-index:2}
+#inicio{min-height:100vh;display:grid;align-content:end;justify-items:center;padding:170px 18px 90px;text-align:center}
+#inicio .pre{font:12px var(--px);color:#fff;text-shadow:2px 2px 0 #000;margin-bottom:10px}
+#inicio h1{font-size:clamp(52px,min(10vw,14vh),130px);transform:rotate(-3deg)}
+#inicio h1 .y{color:var(--y)}
+.ribbon{display:inline-block;margin:14px 0 18px;background:var(--g);color:#000;font:clamp(20px,3vw,32px)/1 var(--cm);letter-spacing:.05em;padding:10px 26px 8px;border:4px solid #000;box-shadow:6px 6px 0 #000;transform:skewX(-14deg) rotate(-2deg)}
+.ribbon>span{display:inline-block;transform:skewX(14deg)}
+.say{position:relative;background:#fff;color:#000;border:4px solid #000;border-radius:26px;padding:14px 22px;box-shadow:7px 7px 0 #000;max-width:560px;font-size:25px;text-align:left;margin-bottom:26px}
+.say::after{content:"";position:absolute;left:38px;bottom:-24px;border:14px solid transparent;border-top:20px solid #000}
+.say::before{content:"";position:absolute;left:43px;bottom:-14px;border:9px solid transparent;border-top:14px solid #fff;z-index:1}
+#tw{min-height:2.4em}
+#tw::after{content:"▌";color:var(--gd);animation:bl .7s steps(1) infinite}
+#inicio .row{justify-content:center}
+</style>
+<section id="inicio">
+  <p class="pre">PLAYER 1 · <span class="jp">ポートフォリオ</span></p>
+  <h1 class="ink">NELSON <span class="y">ROSAS</span></h1>
+  <p class="ribbon"><span>INGENIERO DE SISTEMAS · FULL STACK</span></p>
+  <div class="say"><p id="tw" data-t="Diseño y construyo aplicaciones web completas, desde la base de datos hasta la interfaz."></p></div>
+  <div class="row">
+    <a class="btn" href="#cine"><span class="k">A</span>FIGHT!</a>
+    <a class="btn dark" href="#movimientos"><span class="k">B</span>MOVIMIENTOS</a>
+  </div>
+</section>
+
+<!-- PELEA: cada golpe es una habilidad -->
+<style>
+#cine{height:330vh}
+#cine .hint{position:sticky;top:calc(100vh - 70px);text-align:center;font:11px var(--px);color:#fff;text-shadow:2px 2px 0 #000;padding:0 18px}
+</style>
+<section id="cine" aria-label="Pelea entre Kaze y Akane"><p class="hint">BAJA PARA GOLPEAR · CADA GOLPE ES UNA HABILIDAD</p></section>
+
+<!-- JUGADOR: selección de personaje -->
+<style>
+#jugador{min-height:110vh;display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr) minmax(0,440px);gap:30px;align-items:end;padding:150px 28px 60px}
+#jugador .bio{--rot:-1.5deg;align-self:start}
+#jugador .card{--rot:1.5deg;grid-column:3}
+#jugador h2{font-size:clamp(40px,5vw,58px);margin:6px 0 14px}
+.st{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:7px 0;border-top:2px dashed #12402a}
+.st:first-child{border-top:0}
+.st span:first-child{font:9px var(--px);color:var(--y)}
+.st span:last-child{color:#fff}
+@media(max-width:900px){#jugador{grid-template-columns:minmax(0,1fr);gap:56px}#jugador .card{grid-column:1}}
+</style>
+<section id="jugador">
+  <article class="panel bio">
+    <span class="tagx g">PLAYER SELECT</span>
+    <h2 class="ink">NELSON</h2>
+    <p>Desarrollador full stack. Construí sistemas multiusuario de punta a punta con Java, Spring Boot, React y PostgreSQL. Hice desarrollos e integraciones sobre sistemas médicos, manejo y optimización de datos, reportes, tableros e indicadores. Creé <b style="color:var(--y);font-weight:400">runQA</b>, una herramienta de escritorio en Electron y Playwright para diseñar y ejecutar pruebas E2E automatizadas.</p>
+  </article>
+  <article class="panel card">
+    <span class="tagx">FICHA <span class="jp" style="color:#000;font-size:18px">能力値</span></span>
+    <div id="stats"></div>
+  </article>
+</section>
+
+<!-- HABILIDADES: burbujas de golpe en combos -->
+<style>
+#combos{min-height:120vh;padding:150px 20px 70px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr);grid-template-rows:auto auto;gap:50px 20px;align-items:center}
+.cl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px}
+.cl:nth-of-type(2),.cl:nth-of-type(4){grid-column:3}
+.cl:nth-of-type(1),.cl:nth-of-type(3){grid-column:1}
+.cl h3{width:100%;text-align:center;font:clamp(30px,3.4vw,44px)/1 var(--cm);font-weight:400;color:var(--y);-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:5px 5px 0 #000;transform:rotate(-3deg);margin-bottom:6px}
+.cl h3 small{display:block;font-size:.55em;color:#fff}
+#combos .ttl{grid-column:2;grid-row:1/3;text-align:center}
+#combos .ttl .jp{font-size:clamp(50px,7vw,90px);text-shadow:5px 5px 0 #000;display:block}
+#combos .ttl .ink{font-size:clamp(34px,4vw,54px)}
+@media(max-width:900px){#combos{grid-template-columns:minmax(0,1fr)}#combos .cl,#combos .ttl{grid-column:1!important;grid-row:auto!important}}
+</style>
+<section id="combos" aria-label="Habilidades">
+  <div class="ttl"><span class="jp">能力</span><span class="ink">COMBO LIST</span></div>
+</section>
+
+<!-- PROYECTOS: movimientos especiales -->
+<style>
+#movimientos{padding:60px 28px 0}
+#movimientos .intro{min-height:55vh;display:grid;place-items:center;text-align:center}
+#movimientos .intro .ink{font-size:clamp(54px,9vw,120px);transform:rotate(-3deg)}
+#movimientos .intro .jp{font-size:32px;text-shadow:3px 3px 0 #000;display:block;margin-top:10px}
+.mv{min-height:95vh;display:flex;align-items:center;padding:120px 0 40px}
+.mv:nth-child(odd){justify-content:flex-end}
+.mv .panel{width:min(560px,100%)}
+.mv:nth-child(odd) .panel{--rot:1.4deg}
+.mv .panel.own{box-shadow:0 0 0 3px var(--y),12px 12px 0 3px #000}
+.cmd{font:12px var(--px);color:var(--g);margin-bottom:8px}
+.cmd b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--r);color:#fff;font-weight:400;font-size:10px;border:2px solid #000;margin-left:4px}
+.mv h3{font-size:clamp(36px,4.4vw,50px);margin-bottom:12px}
+.mv ul{margin:12px 0 0;padding:0;list-style:none}
+.mv li{padding:3px 0;line-height:1.15}
+.mv li::before{content:"▶ ";color:var(--y);font-size:13px}
+.mv .tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mv .tags span{font:19px var(--cm);letter-spacing:.04em;color:#000;background:var(--gl);border:3px solid #000;padding:3px 10px 1px;transform:skewX(-10deg);box-shadow:3px 3px 0 #000}
+.mv .burst{position:absolute;right:-44px;top:-64px;--s:150px;--fs:28px}
+@media(max-width:700px){.mv .burst{right:-10px;top:-80px;--s:120px;--fs:22px}}
+</style>
+<section id="movimientos" aria-label="Proyectos">
+  <div class="intro"><div><p class="ink">SPECIAL MOVES</p><span class="jp">必殺技 · 4 PROYECTOS</span></div></div>
+  <div id="mvs"></div>
+</section>
+
+<!-- EXPERIENCIA: créditos finales -->
+<style>
+#creditos{height:420vh}
+#creditos .stick{position:sticky;top:0;height:100vh;overflow:hidden}
+#roll{position:absolute;left:50%;top:0;width:min(720px,92vw);transform:translate(-50%,100vh);text-align:center;will-change:transform}
+#roll .h{font:12px var(--px);color:var(--g);text-shadow:2px 2px 0 #000;margin:56px 0 12px}
+#roll .n{font:clamp(30px,4.4vw,48px)/1.05 var(--cm);letter-spacing:.03em;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #000}
+#roll .s{font-size:24px;color:var(--mut);text-shadow:2px 2px 0 #000;margin-top:6px}
+#roll .big .n{font-size:clamp(56px,9vw,110px);color:var(--y)}
+#roll .jp{font-size:clamp(34px,5vw,56px);text-shadow:4px 4px 0 #000}
+#roll .badge{display:inline-block;margin-top:10px;background:var(--r);color:#fff;font:18px var(--cm);letter-spacing:.06em;padding:4px 14px 2px;border:3px solid #000;box-shadow:4px 4px 0 #000;transform:skewX(-10deg)}
+</style>
+<section id="creditos" aria-label="Experiencia profesional">
+  <div class="stick"><div id="roll"></div></div>
+</section>
+
+<!-- CONTACTO -->
+<style>
+#contacto{min-height:105vh;display:grid;place-items:end center;padding:130px 18px 80px}
+#contacto .panel{max-width:640px;width:100%;text-align:center;--rot:-1deg}
+#contacto h2{font-size:clamp(46px,7vw,78px)}
+#cd{font:clamp(60px,11vw,110px)/1 var(--cm);color:var(--y);-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:6px 6px 0 #000;margin:10px 0 18px}
+#contacto .row{justify-content:center}
+#mail{margin-top:16px;color:var(--mut)}
+#copied{color:var(--g);min-height:1.3em}
+footer{position:relative;z-index:2;text-align:center;padding:10px 18px 40px;font:9px/1.8 var(--px);color:#fff;text-shadow:2px 2px 0 #000}
+</style>
+<section id="contacto">
+  <article class="panel">
+    <span class="tagx r">CONTINUE? <span class="jp" style="font-size:18px">続ける</span></span>
+    <h2 class="ink">¿NUEVO RETADOR?</h2>
+    <div id="cd">9</div>
+    <div class="row">
+      <button class="btn" id="copy" type="button"><span class="k">A</span>INSERT COIN</button>
+      <a class="btn dark" href="https://github.com/" target="_blank" rel="noopener"><span class="k">B</span>GITHUB</a>
+      <a class="btn red" href="https://www.linkedin.com/" target="_blank" rel="noopener"><span class="k">X</span>LINKEDIN</a>
+    </div>
+    <p id="mail">tucorreo@ejemplo.com</p>
+    <p id="copied" aria-live="polite"></p>
+  </article>
+</section>
+</main>
+<footer>© 2026 NELSON ROSAS · <span class="jp" style="font-size:14px">ゲームクリア</span></footer>
+
+<!-- Menú de pausa -->
+<style>
+#pause{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:none;place-items:center;padding:20px}
+#pause.on{display:grid}
+#pause .panel{width:min(420px,100%)}
+#pause h2{font-size:44px;text-align:center;margin:4px 0 12px}
+#pause ul{list-style:none;margin:0;padding:0}
+#pause a{display:block;font:12px var(--px);color:#fff;text-decoration:none;padding:12px 10px 12px 34px;position:relative}
+#pause a:hover,#pause a:focus{color:var(--y);outline:none;background:#0a2416}
+#pause a:hover::before,#pause a:focus::before{content:"▶";position:absolute;left:10px;animation:bl .5s steps(1) infinite}
+#pause .tip{font-size:18px;color:var(--mut);text-align:center;margin-top:12px}
+</style>
+<div id="pause" role="dialog" aria-modal="true" aria-label="Menú de pausa">
+  <div class="panel">
+    <span class="tagx">PAUSE <span class="jp" style="color:#000;font-size:18px">一時停止</span></span>
+    <h2 class="ink">MENÚ</h2>
+    <ul>
+      <li><a href="#" data-go="close">CONTINUAR</a></li>
+      <li><a href="#inicio">INICIO</a></li>
+      <li><a href="#cine">PELEA</a></li>
+      <li><a href="#jugador">JUGADOR</a></li>
+      <li><a href="#combos">COMBOS</a></li>
+      <li><a href="#movimientos">MOVIMIENTOS</a></li>
+      <li><a href="#creditos">CRÉDITOS</a></li>
+      <li><a href="#contacto">CONTACTO</a></li>
+    </ul>
+    <p class="tip">↑ ↓ para moverte · Enter para elegir · Esc para salir</p>
+  </div>
+</div>
+
+<script>
+{
+/* ================= CONTENIDO ================= */
+const STATS=[
+  ['CLASE','Ingeniero de sistemas · full stack'],
+  ['GREMIO','Rasi Soluciones S.A.S.'],
+  ['ARMA PRINCIPAL','Java + Spring Boot'],
+  ['ARMA SECUNDARIA','React + TypeScript'],
+  ['ESPECIAL','Optimización de consultas en PostgreSQL'],
+  ['ÍTEM ÚNICO','runQA, creado por mí']
+];
+const COMBOS=[
+  ['BACKEND','#ffd23f',['Java','Spring Boot','APIs REST']],
+  ['FRONTEND','#9dffc8',['React','Vite','TypeScript','Electron']],
+  ['DATOS','#ffffff',['PostgreSQL','Flyway','Optimización de consultas']],
+  ['PRUEBAS Y DESPLIEGUE','#ff98a2',['Playwright','Pruebas E2E','Git','Ambientes de pruebas y producción']]
+];
+const MOVES=[
+  {t:'Sistema de gestión de calidad',c:'↓ ↘ →',d:'Plataforma multiempresa: varias organizaciones con datos aislados, usuarios en varias de ellas y roles por módulo.',
+   l:['Evaluaciones por sede y planes de mejora con seguimiento','Actas con flujo de firmas por roles','Reportes y exportación a Excel y PDF'],tags:['Java','Spring Boot','React','PostgreSQL','Flyway','APIs REST']},
+  {t:'Módulo de auditoría',c:'→ ↓ ↘',d:'Sorteo automático de muestras, instrumentos configurables, autollenado desde un sistema externo, fichas técnicas por periodo y actas de resultados.',
+   l:['Encontré la configuración de PostgreSQL que se llevaba 16 de los 17 segundos de una consulta crítica, y la corregí','Reportes pesados en segundo plano: cero errores 502 en producción'],tags:['Java','Spring Boot','React','PostgreSQL','Integraciones'],burst:'−16 s'},
+  {t:'Sistema de información e indicadores',c:'↓ ↙ ←',d:'Módulo de indicadores con fichas técnicas, registro por sede y responsables con fechas límite y avisos por correo.',
+   l:['Sincronización diaria automática con un sistema externo','Tablero de control con gráficas y editor de presentaciones','Importación de personal desde un ERP'],tags:['React','Spring Boot','PostgreSQL','Tareas programadas','ERP']},
+  {t:'runQA',c:'← → ← →',d:'Idea propia, diseñada y construida por mí. App de escritorio que recorre una aplicación web como un usuario: navega, llena formularios, hace clic y valida resultados.',
+   l:['Capturas y registro de cada paso','Resultado APTO / NO APTO por criterio','Entregada a la empresa'],tags:['Electron','Playwright','TypeScript'],burst:'IDEA PROPIA',own:true}
+];
+const CREDITS=[
+  ['jp','スタッフロール'],
+  ['big','PROTAGONISTA','NELSON ROSAS'],
+  ['','CLASE','INGENIERO DE SISTEMAS'],
+  ['job','DESARROLLADOR FULL STACK','RASI SOLUCIONES S.A.S.','Desde el 9 de febrero de 2026, primero en prácticas y hoy en el equipo de desarrollo','ACTUAL'],
+  ['','SISTEMA DE GESTIÓN DE CALIDAD','Arquitectura multiempresa y desarrollo completo'],
+  ['','MÓDULO DE AUDITORÍA','De punta a punta, con optimización en producción'],
+  ['','SISTEMA DE INDICADORES','Tableros, integraciones y tareas programadas'],
+  ['','IDEA, DISEÑO Y CÓDIGO DE runQA','NELSON ROSAS'],
+  ['','TECNOLOGÍA','JAVA · SPRING BOOT · REACT · TYPESCRIPT · POSTGRESQL · FLYWAY · PLAYWRIGHT · ELECTRON'],
+  ['','PERSONAJES','KAZE · AKANE'],
+  ['big','','GRACIAS POR JUGAR']
+];
+const EMAIL='tucorreo@ejemplo.com';
+const SKILLS=COMBOS.flatMap(c=>c[2]);
+
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Estrella de impacto en SVG */
+function star(fill,seed){
+  let p=[],n=16;for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2,r=i%2?35+((i*seed*7)%5):48+((i*seed*13)%7);p.push((Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r).toFixed(1))}
+  return `<svg viewBox="-56 -56 112 112" aria-hidden="true"><polygon points="${p.join(' ')}" fill="#000" transform="translate(4 4)"/><polygon points="${p.join(' ')}" fill="${fill}" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+}
+
+/* ================= RENDER ================= */
+$('stats').innerHTML=STATS.map(([n,v])=>`<div class="st"><span>${n}</span><span>${v}</span></div>`).join('');
+$('combos').insertAdjacentHTML('beforeend',COMBOS.map(([n,col,list],ci)=>`<div class="cl"><h3>${list.length} HIT COMBO!<small>${n}</small></h3>${list.map((x,i)=>{const L=x.length,sz=L<=5?130:L<=8?150:L<=11?176:190,f=L<=8?26:L<=11?22:20;return `<div class="burst" style="--s:${sz}px;--fs:${f}px;--r:${(((i+ci)%3)-1)*7}deg;--d:${i*.14}s">${star(col,i+ci+2)}<span>${x}</span></div>`}).join('')}</div>`).join(''));
+$('mvs').innerHTML=MOVES.map((o,i)=>`<div class="mv"><article class="panel${o.own?' own':''}"><span class="tagx${o.own?'':' g'}">SPECIAL MOVE ${i+1}</span>${o.burst?`<div class="burst" style="--r:12deg">${star(o.own?'#ffd23f':'#ff3b4e',i+5)}<span style="${o.own?'':'color:#fff'}">${o.burst}</span></div>`:''}<p class="cmd">${o.c} <b>A</b></p><h3 class="ink">${o.t}</h3><p>${o.d}</p><ul>${o.l.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${o.tags.map(x=>`<span>${x}</span>`).join('')}</div></article></div>`).join('');
+$('roll').innerHTML=CREDITS.map(([k,h,n,s,tag])=>k==='jp'?`<p class="jp">${h}</p>`:`<div class="${k}">${h?`<p class="h">${h}</p>`:''}${n?`<p class="n">${n}</p>`:''}${s?`<p class="s">${s}</p>`:''}${tag?`<span class="badge">${tag}</span>`:''}</div>`).join('');
+
+/* Burbujas que explotan al entrar */
+const bo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');bo.unobserve(e.target)}}),{threshold:.4});
+document.querySelectorAll('.burst').forEach(b=>bo.observe(b));
+
+/* Máquina de escribir */
+const tw=$('tw'),twT=tw.dataset.t;
+if(rm)tw.textContent=twT;else{let i=0;const ti=setInterval(()=>{tw.textContent=twT.slice(0,++i);if(i>=twT.length)clearInterval(ti)},35)}
+
+/* Correo */
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(EMAIL);$('copied').textContent='¡Correo copiado! CREDIT 01';}
+  catch(e){$('copied').textContent='Copia este correo: '+EMAIL;}
+});
+
+/* Cuenta regresiva */
+const cd=$('cd');let cdT=null;
+new IntersectionObserver(([e])=>{
+  if(e.isIntersecting&&!cdT){let n=9;cd.textContent=n;cdT=setInterval(()=>{n--;if(n<0){cd.textContent='¡YA!';clearInterval(cdT);cdT=null;return}cd.textContent=n},900)}
+},{threshold:.5}).observe($('contacto'));
+
+/* Menú de pausa */
+const pause=$('pause'),links=[...pause.querySelectorAll('a')];
+function openMenu(){pause.classList.add('on');links[0].focus()}
+function closeMenu(){pause.classList.remove('on');$('start').focus()}
+$('start').addEventListener('click',openMenu);
+pause.addEventListener('click',e=>{if(e.target===pause)closeMenu()});
+links.forEach(a=>a.addEventListener('click',e=>{if(a.dataset.go==='close')e.preventDefault();closeMenu()}));
+addEventListener('keydown',e=>{
+  if(!pause.classList.contains('on')){if(e.key==='Escape'||e.key==='p')openMenu();return}
+  const i=links.indexOf(document.activeElement);
+  if(e.key==='Escape')closeMenu();
+  else if(e.key==='ArrowDown'){e.preventDefault();links[(i+1)%links.length].focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();links[(i-1+links.length)%links.length].focus()}
+});
+
+/* ================= VIDEO GUIADO POR EL SCROLL ================= */
+const bg=$('bg');let cur=0;
+bg.addEventListener('loadedmetadata',()=>bg.pause());
+function videoTime(){
+  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,c=$('cine'),k=$('creditos');
+  const X=[0,c.offsetTop,c.offsetTop+c.offsetHeight-innerHeight,k.offsetTop,k.offsetTop+k.offsetHeight-innerHeight,max],V=[0,8,16,17,23,24];
+  for(let i=1;i<X.length;i++)if(y<=X[i]){const u=(y-X[i-1])/Math.max(1,X[i]-X[i-1]);return V[i-1]+(V[i]-V[i-1])*Math.min(1,Math.max(0,u))}
+  return 24;
+}
+const FIGHT=[8.2,15.6];
+
+/* ================= HUD ================= */
+let hp1=100,hp2=100,got=0,lastSc=-1,comboT=0;
+const h1=$('h1'),h2=$('h2'),tm=$('tm'),sc=$('sc'),annT=$('annT'),combo=$('combo'),cn=$('cn');
+function announce(t){annT.classList.remove('go');void annT.offsetWidth;annT.textContent=t;annT.classList.add('go')}
+
+/* ================= FX DE PELEA ================= */
+const fx=$('fx'),fc=fx.getContext('2d');let FW=0,FH=0,FD=1;
+function fxSize(){FD=Math.min(devicePixelRatio,1.5);FW=innerWidth;FH=innerHeight;fx.width=FW*FD;fx.height=FH*FD}
+fxSize();addEventListener('resize',fxSize);
+const FX=[],SP=[],POP=[];let acc=0,lastY=scrollY,turn=0,flash=0,shake=0,fxLast=performance.now(),dirty=false,sk=0;
+function jag(x1,y1,x2,y2,d,o){if(!d){o.push([x2,y2]);return}const L=Math.hypot(x2-x1,y2-y1)*.32,mx=(x1+x2)/2+(Math.random()-.5)*L,my=(y1+y2)/2+(Math.random()-.5)*L;jag(x1,y1,mx,my,d-1,o);jag(mx,my,x2,y2,d-1,o)}
+function path(a,b,d){const o=[[a[0],a[1]]];jag(a[0],a[1],b[0],b[1],d,o);return o}
+function sparks(x,y,n,cols,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=rnd(.3,1)*sp;SP.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,l:rnd(.3,.7),c:cols[i%cols.length],s:rnd(1.5,3.5)})}}
+function hit(x,y,who){
+  got++;comboT=1.6;
+  POP.push({x:Math.min(FW-120,Math.max(120,x)),y:Math.min(FH-120,Math.max(150,y)),t:0,txt:SKILLS[sk++%SKILLS.length],col:who===1?'#ffd23f':'#ffffff',rot:rnd(-.25,.25)});
+  if(who===1)hp2=Math.max(10,hp2-6);else hp1=Math.max(10,hp1-6);
+  if(got%4===0){flash=.28;shake=.25}
+}
+function spawnBolt(){const y=FH*rnd(.3,.75),a=[FW*rnd(-.05,.12),y+rnd(-90,90)],b=[FW*rnd(.45,.68),y+rnd(-140,140)];FX.push({k:'b',a,b,t:0,life:.5,p:path(a,b,6),br:[],rt:0,hit:false})}
+function spawnSlash(){const r=Math.min(FW,FH)*rnd(.22,.36);FX.push({k:'s',cx:FW*rnd(.5,.8),cy:FH*rnd(.35,.68),r,a0:rnd(0,Math.PI*2),span:rnd(1.8,2.6)*(Math.random()<.5?1:-1),t:0,life:.55,hit:false})}
+function line(p,w,col,blur){fc.lineWidth=w;fc.strokeStyle=col;fc.shadowColor=col;fc.shadowBlur=blur;fc.beginPath();p.forEach(([x,y],i)=>i?fc.lineTo(x,y):fc.moveTo(x,y));fc.stroke()}
+function drawBolt(e,dt){
+  const T=e.t/e.life,al=1-T*T;e.rt-=dt;
+  if(e.rt<=0){e.rt=.045;e.p=path(e.a,e.b,6);e.br=[0,1].map(()=>{const q=e.p[Math.floor(rnd(.25,.8)*e.p.length)];return path(q,[q[0]+rnd(40,160),q[1]+rnd(-120,120)],4)})}
+  fc.globalAlpha=al;fc.lineJoin='round';fc.lineCap='round';
+  line(e.p,14,'rgba(125,255,58,.35)',36);line(e.p,5,'#b6ff5a',18);line(e.p,1.8,'#ffffff',8);
+  e.br.forEach(b=>{line(b,6,'rgba(125,255,58,.3)',20);line(b,1.2,'#eaffd0',6)});
+  const [bx,by]=e.b,rr=20+T*110;fc.lineWidth=4*(1-T);fc.strokeStyle='#b6ff5a';fc.shadowBlur=24;fc.shadowColor='#7dff3a';fc.beginPath();fc.arc(bx,by,rr,0,7);fc.stroke();
+  const g=fc.createRadialGradient(bx,by,0,bx,by,70);g.addColorStop(0,'rgba(234,255,208,.9)');g.addColorStop(1,'rgba(125,255,58,0)');fc.fillStyle=g;fc.shadowBlur=0;fc.beginPath();fc.arc(bx,by,70*(1-T*.6),0,7);fc.fill();
+  if(!e.hit&&e.t>.04){e.hit=true;hit(bx,by,1);sparks(bx,by,26,['#ffffff','#b6ff5a','#7dff3a'],420)}
+}
+function crescent(e,tail,head,w){
+  const n=48;fc.beginPath();
+  for(let i=0;i<=n;i++){const u=i/n,a=e.a0+e.span*(tail+(head-tail)*u);fc.lineTo(e.cx+Math.cos(a)*e.r,e.cy+Math.sin(a)*e.r)}
+  for(let i=n;i>=0;i--){const u=i/n,a=e.a0+e.span*(tail+(head-tail)*u),th=w*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.15)),.8);fc.lineTo(e.cx+Math.cos(a)*(e.r-th),e.cy+Math.sin(a)*(e.r-th))}
+  fc.closePath();fc.fill();
+}
+function drawSlash(e){
+  const head=Math.min(1,e.t/.16),tail=Math.min(1,Math.max(0,(e.t-.08)/.4));if(tail>=1)return;
+  const T=e.t/e.life,w=e.r*.2*(1-T*.4);
+  fc.globalAlpha=1-T*T;
+  fc.shadowColor='#ff2040';fc.shadowBlur=44;fc.fillStyle='rgba(255,40,70,.55)';crescent(e,tail,head,w*1.9);
+  fc.shadowColor='#ffffff';fc.shadowBlur=20;fc.fillStyle='#ffffff';crescent(e,tail,head,w*.75);
+  const a=e.a0+e.span*head,hx=e.cx+Math.cos(a)*e.r,hy=e.cy+Math.sin(a)*e.r;
+  if(head<1){const ta=a+Math.PI/2*Math.sign(e.span);for(let i=0;i<4;i++)SP.push({x:hx,y:hy,vx:Math.cos(ta)*rnd(150,420)+rnd(-80,80),vy:Math.sin(ta)*rnd(150,420)+rnd(-80,80),t:0,l:rnd(.25,.55),c:i%2?'#ffffff':'#ff5a6e',s:rnd(1.5,3)})}
+  else if(!e.hit){e.hit=true;hit(hx,hy,2);sparks(hx,hy,18,['#ffffff','#ff5a6e'],360)}
+}
+/* Burbuja de golpe con el nombre de una habilidad */
+function drawPop(o){
+  const T=o.t/1.1,k=T<.18?(T/.18)*1.25:T<.28?1.25-(T-.18)/.1*.25:1,al=T>.8?1-(T-.8)/.2:1;
+  fc.save();fc.globalAlpha=al;fc.translate(o.x,o.y);fc.rotate(o.rot);fc.scale(k,k);
+  fc.font="40px Bangers, Impact, sans-serif";const w=Math.max(120,fc.measureText(o.txt).width+70),R=w/2,n=18;
+  const pts=[];for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2,r=(i%2?.68:1)*R*(1+((i*7)%3)*.04);pts.push([Math.cos(a)*r,Math.sin(a)*r*.72])}
+  const poly=(dx,dy)=>{fc.beginPath();pts.forEach(([x,y],i)=>i?fc.lineTo(x+dx,y+dy):fc.moveTo(x+dx,y+dy));fc.closePath()};
+  fc.fillStyle='#000';poly(7,7);fc.fill();
+  fc.fillStyle=o.col;fc.strokeStyle='#000';fc.lineWidth=5;fc.lineJoin='round';poly(0,0);fc.fill();fc.stroke();
+  fc.textAlign='center';fc.textBaseline='middle';fc.fillStyle='#000';fc.fillText(o.txt,0,3);
+  fc.restore();
+}
+function fxDraw(){
+  const now=performance.now(),dt=Math.min(.05,(now-fxLast)/1000);fxLast=now;
+  if(comboT>0){comboT-=dt;if(comboT<=0)combo.classList.remove('on')}
+  if(!FX.length&&!SP.length&&!POP.length&&flash<=0){if(dirty){fc.setTransform(1,0,0,1,0,0);fc.clearRect(0,0,fx.width,fx.height);dirty=false;bg.style.transform=''}return}
+  dirty=true;fc.setTransform(FD,0,0,FD,0,0);fc.clearRect(0,0,FW,FH);
+  if(shake>0){shake-=dt;const k=shake*40;bg.style.transform=shake>0?`translate(${rnd(-k,k)}px,${rnd(-k,k)}px) scale(1.03)`:''}
+  if(flash>0){flash-=dt;const g=fc.createRadialGradient(FW/2,FH/2,0,FW/2,FH/2,Math.max(FW,FH)*.7);g.addColorStop(0,`rgba(255,255,255,${Math.max(0,flash)*2})`);g.addColorStop(1,'rgba(255,255,255,0)');fc.fillStyle=g;fc.fillRect(0,0,FW,FH)}
+  fc.globalCompositeOperation='lighter';
+  for(let i=FX.length-1;i>=0;i--){const e=FX[i];e.t+=dt;if(e.t>e.life){FX.splice(i,1);continue}e.k==='b'?drawBolt(e,dt):drawSlash(e)}
+  fc.shadowBlur=0;
+  for(let i=SP.length-1;i>=0;i--){const q=SP[i];q.t+=dt;if(q.t>q.l){SP.splice(i,1);continue}q.vx*=.96;q.vy=q.vy*.96+500*dt;const ox=q.x,oy=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;fc.globalAlpha=1-q.t/q.l;fc.strokeStyle=q.c;fc.lineWidth=q.s;fc.beginPath();fc.moveTo(ox,oy);fc.lineTo(q.x,q.y);fc.stroke()}
+  fc.globalCompositeOperation='source-over';fc.globalAlpha=1;
+  for(let i=POP.length-1;i>=0;i--){const o=POP[i];o.t+=dt;if(o.t>1.1){POP.splice(i,1);continue}drawPop(o)}
+  fc.globalAlpha=1;
+}
+let inFight=false,wasAfter=false;
+addEventListener('scroll',()=>{
+  const y=scrollY,dy=Math.abs(y-lastY);lastY=y;
+  const vt=videoTime(),now=vt>=FIGHT[0]&&vt<=FIGHT[1];
+  if(now&&!inFight&&!wasAfter)announce('FIGHT!');
+  if(!now&&inFight&&vt>FIGHT[1])announce('K.O.!');
+  if(vt<FIGHT[0]){hp1=hp2=100;got=0;sk=0;wasAfter=false}
+  if(vt>FIGHT[1])wasAfter=true;
+  inFight=now;
+  if(!now||rm){acc=0;return}
+  acc=Math.min(acc+dy,600);
+  while(acc>200&&FX.length<5){acc-=200;turn++%2?spawnSlash():spawnBolt()}
+},{passive:true});
+
+/* ================= LOOP ================= */
+const roll=$('roll'),cr=$('creditos');
+function frame(){
+  if(bg.duration){const want=Math.min(bg.duration-.05,videoTime()*bg.duration/24);cur+=(want-cur)*.18;if(!bg.seeking&&Math.abs(bg.currentTime-cur)>.03)bg.currentTime=cur}
+  const vt=videoTime();
+  tm.textContent=vt<FIGHT[0]?'99':vt>FIGHT[1]?'00':String(Math.round(99*(1-(vt-FIGHT[0])/(FIGHT[1]-FIGHT[0])))).padStart(2,'0');
+  h1.style.width=hp1+'%';h2.style.width=hp2+'%';
+  if(got!==lastSc){lastSc=got;sc.textContent=String(got*100).padStart(6,'0');if(got>1){cn.textContent=got+' HIT';combo.classList.add('on')}}
+  /* créditos: suben con el scroll */
+  const u=Math.min(1,Math.max(0,(scrollY-cr.offsetTop)/(cr.offsetHeight-innerHeight)));
+  roll.style.transform=`translate(-50%,${innerHeight-u*(innerHeight+roll.offsetHeight)}px)`;
+  fxDraw();
+  requestAnimationFrame(frame);
+}
+frame();
+}
+</script>
+</body>
+</html>
